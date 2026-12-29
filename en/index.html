@@ -130,7 +130,7 @@ const scendi = () => menu.classList.add('giu');
 let visibile = true, telaio = null, secondi = 0;
 // schermo più alto che largo (telefono, tablet in piedi): versione verticale, se c'è. Girando il dispositivo si cambia, dallo stesso punto.
 const ORIZZONTALE = ['1258550509', 'fc0c36ec48'], VERTICALE = ['1258576261', 'f9dea1ea8d'], ritratto = matchMedia('(orientation: portrait)');
-const chiedi = (method, value) => telaio?.contentWindow?.postMessage(JSON.stringify(value === undefined ? {method} : {method, value}), VIMEO);
+const chiedi = (method, value) => telaio?.contentWindow?.postMessage(value === undefined ? {method} : {method, value}, VIMEO)   /* oggetti, non testo: il player vero ignora il JSON */;
 // il player di Vimeo in modalità sfondo: muto, senza pulsanti, in loop. Resta nascosto finché il video non gira davvero.
 const parti = da => {
   const v = VERTICALE[0] && ritratto.matches, [id, h] = v ? VERTICALE : ORIZZONTALE;
@@ -138,13 +138,20 @@ const parti = da => {
   telaio.allow = 'autoplay; fullscreen; picture-in-picture'; telaio.title = 'UNCAGE'; telaio.tabIndex = -1;
   telaio.referrerPolicy = 'strict-origin-when-cross-origin';
   telaio.src = VIMEO + `/video/${id}?h=${h}&background=1&autopause=0&dnt=1` + (da ? '#t=' + da + 's' : '');
+  // chiede gli aggiornamenti finché non arrivano; se Vimeo carica ma non risponde, il video si mostra comunque
+  const f = telaio;
+  f.onload = () => {
+    const ascolta = () => { if (f !== telaio || f.dataset.gira) return clearInterval(giro); chiedi('addEventListener', 'timeupdate'); };
+    const giro = setInterval(ascolta, 500); ascolta();
+    setTimeout(() => { if (f === telaio && f.dataset.pronto) f.classList.add('su'); }, 3500);
+  };
   film.append(telaio);
 };
 addEventListener('message', e => {
   if (e.origin !== VIMEO || !telaio || e.source !== telaio.contentWindow) return;
   let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-  if (m.event === 'ready') { chiedi('addEventListener', 'timeupdate'); if (!visibile) chiedi('pause'); }
-  if (m.event === 'timeupdate' && m.data.seconds > 0) { secondi = m.data.seconds; film.classList.add('va'); telaio.classList.add('su'); film.querySelectorAll('iframe').forEach(f => f !== telaio && f.remove()); if (m.data.seconds >= MENU_DOPO) scendi(); }
+  if (m.event === 'ready') { telaio.dataset.pronto = 1; chiedi('addEventListener', 'timeupdate'); if (!visibile) chiedi('pause'); }
+  if (m.event === 'timeupdate' && m.data.seconds > 0) { secondi = m.data.seconds; film.classList.add('va'); telaio.dataset.gira = 1; telaio.classList.add('su'); film.querySelectorAll('iframe').forEach(f => f !== telaio && f.remove()); if (m.data.seconds >= MENU_DOPO) scendi(); }
 });
 if (VERTICALE[0]) ritratto.addEventListener('change', () => { if (telaio) parti(Math.floor(secondi)); });   // il vecchio resta sotto finché il nuovo non gira
 const fermo = () => { film.classList.add('meta'); scendi(); };
