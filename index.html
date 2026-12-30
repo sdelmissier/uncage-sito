@@ -66,6 +66,13 @@ html{background:#050506;scroll-behavior:smooth}
 @media(max-width:560px){#menu nav{gap:22px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu::before,#menu>*{transition:none}}
 #film{position:absolute;inset:0;container-type:size;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080'%3E%3Ccircle cx='960' cy='540' r='51.5' fill='%23F87713'/%3E%3C/svg%3E") center/cover}@media(orientation:portrait){#film{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1920' viewBox='0 0 1080 1920'%3E%3Ccircle cx='540' cy='960' r='93' fill='%23F87713'/%3E%3C/svg%3E")}}#film.meta{background-image:none}#film.ferma{background-image:url(media/ferma.webp)}@media(orientation:portrait){#film.ferma{background-image:url(media/ferma-v.webp)}}#film iframe{position:absolute;top:50%;left:50%;width:max(100% + 4px,177.78svh + 4px,747px);width:max(100cqw + 4px,177.78cqh + 4px);aspect-ratio:16/9;transform:translate(-50%,-50%);border:0;opacity:0;pointer-events:none}#film iframe.su{opacity:1}#film iframe.v{width:max(100% + 4px,56.25svh + 4px);width:max(100cqw + 4px,56.25cqh + 4px);aspect-ratio:9/16}
+/* avviso cookie e righe legali */
+.legale{display:inline-flex;flex-wrap:wrap;gap:6px 20px}.legale a,.legale button{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.legale a:hover,.legale button:hover{color:#F87713}
+.biscotti{position:fixed;z-index:60;left:24px;bottom:24px;box-sizing:border-box;width:min(420px,calc(100vw - 32px));padding:24px;background:#0D0D0F;border:1px solid #34393C;color:#EEEAE4;font:15px/1.55 'DM Sans',Arial,sans-serif;animation:sale .5s cubic-bezier(.16,.84,.28,1)}
+.biscotti h2{margin:0 40px 10px 0;font:500 26px/1 Outfit,Arial,sans-serif;letter-spacing:-.03em}.biscotti h2 i{color:#F87713;font-style:normal}.biscotti p{margin:0;color:#C9CDCB}.biscotti p a{color:#EEEAE4;text-decoration:underline;text-decoration-color:#F87713;text-underline-offset:4px}
+.biscotti div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.biscotti div button{min-height:46px;border:0;border-radius:23px;background:#EEEAE4;color:#050506;font:600 15px 'DM Sans',Arial,sans-serif;cursor:pointer}.biscotti div button:hover{background:#F87713}
+.biscotti .ics{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:12px;border:0;background:none;color:#EEEAE4;cursor:pointer}.biscotti .ics:hover{color:#F87713}.biscotti button:focus-visible{outline:2px solid #F87713;outline-offset:3px}
+@keyframes sale{from{opacity:0;transform:translateY(16px)}}@media(max-width:560px){.biscotti{left:16px;bottom:16px;padding:20px}}@media(prefers-reduced-motion:reduce){.biscotti{animation:none}}
 </style>
 <noscript><style>#menu::before,#menu>*{opacity:1;transform:none}</style></noscript>
 <link rel="preconnect" href="https://player.vimeo.com">
@@ -137,7 +144,7 @@ html{background:#050506;scroll-behavior:smooth}
       <a href="mailto:info@uncage.it" class="posta" style="margin-top: -8px; font-size: 18px; font-weight: 600">info@uncage.it</a>
     </div>
   </section>
-  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 5.1%; color: #A6AFB1; font-size: 14px"><span>© 2026 UNCAGE · Milano, Italia / Ovunque</span><a href="mailto:info@uncage.it" class="posta">info@uncage.it</a></footer>
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 5.1%; color: #A6AFB1; font-size: 14px"><span>© 2026 UNCAGE · P. IVA 01697640199 · Milano, Italia / Ovunque</span><a href="mailto:info@uncage.it" class="posta">info@uncage.it</a><span class="legale"><a href="privacy/index.html" data-privacy>Privacy e cookie</a><button type="button" data-cookie>Preferenze cookie</button></span></footer>
 </div>
 <script>
 {
@@ -269,5 +276,6 @@ filtri.forEach(b => b.onclick = () => mostra(b.dataset.c));
 mostra('Commercial');
 }
 </script>
+<script src="cookie.js?v=7ce546c2"></script>
 </body>
 </html>

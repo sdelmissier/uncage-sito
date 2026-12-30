@@ -59,7 +59,13 @@ if (!anteprima) {
   };
   // chi ha chiesto meno animazioni al suo dispositivo non vede partire niente da solo
   video.forEach(v => {
-    if (!calmo) metti(v, 'muto');
+    // YouTube può usare cookie propri: parte da solo solo con il consenso, altrimenti lo carica chi ci clicca
+    if (/youtube/.test(v.dataset.player) && !window.cookieYouTube?.()) {
+      const n = document.createElement('span'); n.className = 'avviso'; n.textContent = document.documentElement.lang === 'en' ? 'This video is on YouTube: clicking loads its cookies.' : 'Questo video è su YouTube: cliccando si caricano i suoi cookie.'; v.append(n);
+      addEventListener('cookie', e => { if (e.detail && v.isConnected) metti(v, calmo ? 'tocco' : 'muto'); });
+      v.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); metti(v, 'clic'); };
+    }
+    else if (!calmo) metti(v, 'muto');
     else if (matchMedia('(hover:none) and (pointer:coarse)').matches) metti(v, 'tocco');
     else v.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); metti(v, 'clic'); };
   });
