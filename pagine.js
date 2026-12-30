@@ -7,7 +7,9 @@ const griglia = document.querySelector('.griglia');
 if (griglia) {
   const filtri = [...document.querySelectorAll('.filtri button')], schede = [...griglia.querySelectorAll('a[data-c]')], lati = [...griglia.querySelectorAll('.lato')], chiudi = griglia.querySelector('.chiudi');
   const medio = matchMedia('(max-width:1000px)'), piccolo = matchMedia('(max-width:600px)');
-  let cat = '';
+  // si apre su FASHION; "Esplora tutti i lavori" e "Torna ai lavori" arrivano con la categoria dopo il #
+  const chiesta = decodeURIComponent(location.hash.slice(1)), daAprire = filtri.find(b => (b.dataset.c || 'tutti') === chiesta) || filtri[0];
+  let cat = daAprire.dataset.c; filtri.forEach(x => x.setAttribute('aria-pressed', x === daAprire));
   const disponi = () => {
     const vert = cat === 'Social'; let n = 0;
     schede.forEach(a => {
