@@ -24,11 +24,13 @@ a{color:#EEEAE4;text-decoration:none}a:hover{color:#F87713}
 html{background:#050506;scroll-behavior:smooth}
 :focus-visible{outline:2px solid #F87713;outline-offset:3px}
 .hero{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:#050506}
+/* telefoni e tablet: il video copre tutto lo schermo, anche dietro le barre del browser */
+@media(hover:none) and (pointer:coarse){.hero{height:100lvh;height:max(100lvh,var(--schermo,0px))}}
 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #menu{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 32px;padding:18px 5.1% 14px;pointer-events:none}
 /* gradiente: scende piano e finisce poco sotto le scritte */
 #menu::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(180deg,rgba(5,5,6,.74) 0%,rgba(5,5,6,.66) 38%,rgba(5,5,6,.5) 58%,rgba(5,5,6,.2) 80%,rgba(5,5,6,0) 100%);opacity:0;transform:translateY(-45%);transition:opacity 3s ease,transform 3s cubic-bezier(.22,.7,.3,1)}
-#menu>*{position:relative;opacity:0;transform:translateY(-70px);transition:opacity 1.6s ease .5s,transform 1.8s cubic-bezier(.16,.84,.28,1) .5s}
+#menu>*{position:relative;opacity:0;transform:translateY(-70px);transition:opacity 1.6s ease,transform 1.8s cubic-bezier(.16,.84,.28,1)}
 #menu.giu::before,#menu:focus-within::before,#menu.giu>*,#menu:focus-within>*{opacity:1;transform:none}
 #menu a{pointer-events:auto}
 .logo{display:flex;align-items:center;min-height:44px}
@@ -63,7 +65,7 @@ html{background:#050506;scroll-behavior:smooth}
 #tutti{display:flex;align-items:center;width:auto;min-height:76px;margin:56px 5.1% 0;padding:0;background:none;border:0;border-top:1px solid #34393C;border-bottom:1px solid #34393C;color:#EEEAE4;font:500 16px 'DM Sans',Arial,sans-serif;cursor:pointer}#tutti:hover{color:#F87713}
 @media(max-width:560px){#menu nav{gap:22px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu::before,#menu>*{transition:none}}
-#film{position:absolute;inset:0;background:#000 url(media/poster.jpg) center/cover}#film.meta{background-image:url(media/poster-loop.jpg)}#film iframe{position:absolute;top:50%;left:50%;width:max(100% + 4px,177.78svh + 4px,747px);aspect-ratio:16/9;transform:translate(-50%,-50%);border:0;opacity:0;pointer-events:none}#film iframe.su{opacity:1}#film iframe.v{width:max(100% + 4px,56.25svh + 4px);aspect-ratio:9/16}
+#film{position:absolute;inset:0;container-type:size;background:#000 url(media/poster.jpg) center/cover}#film.meta{background-image:url(media/poster-loop.jpg)}#film iframe{position:absolute;top:50%;left:50%;width:max(100% + 4px,177.78svh + 4px,747px);width:max(100cqw + 4px,177.78cqh + 4px);aspect-ratio:16/9;transform:translate(-50%,-50%);border:0;opacity:0;pointer-events:none}#film iframe.su{opacity:1}#film iframe.v{width:max(100% + 4px,56.25svh + 4px);width:max(100cqw + 4px,56.25cqh + 4px);aspect-ratio:9/16}
 </style>
 <noscript><style>#menu::before,#menu>*{opacity:1;transform:none}</style></noscript>
 <link rel="preconnect" href="https://player.vimeo.com">
@@ -122,14 +124,19 @@ html{background:#050506;scroll-behavior:smooth}
 {
 // APERTURA
 // un solo video, che gira all'infinito: cerchi, logo, lavori, logo che si chiude sul punto nero, e da capo.
-const MENU_DOPO = 10;           // secondi prima che scenda il menu (logo completo, entra la ragazza in blu)
-const RITORNO = 12;             // da dove riparte per chi torna dalle altre pagine (subito dopo il logo)
+const MENU_DOPO = 4;            // secondi dall'apertura del sito prima che titolo e menu scendano dall'alto
+const RITORNO = 7;              // da dove riparte per chi torna dalle altre pagine (subito dopo il logo)
 const $ = id => document.getElementById(id);
+// altezza vera dello schermo del telefono: alcune app e Safari tengono una striscia in fondo che altrimenti mostrerebbe la sezione dopo
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+  const misura = () => { const l = Math.max(screen.width, screen.height), c = Math.min(screen.width, screen.height); document.documentElement.style.setProperty('--schermo', (matchMedia('(orientation: portrait)').matches ? l : c) + 'px'); };
+  misura(); matchMedia('(orientation: portrait)').addEventListener('change', misura);
+}
 const film = $('film'), menu = $('menu'), VIMEO = 'https://player.vimeo.com';
 const scendi = () => menu.classList.add('giu');
 let visibile = true, telaio = null, secondi = 0;
 // schermo più alto che largo (telefono, tablet in piedi): versione verticale, se c'è. Girando il dispositivo si cambia, dallo stesso punto.
-const ORIZZONTALE = ['1258550509', 'fc0c36ec48'], VERTICALE = ['1258576261', 'f9dea1ea8d'], ritratto = matchMedia('(orientation: portrait)');
+const ORIZZONTALE = ['1258784916', ''], VERTICALE = ['1258784917', ''], ritratto = matchMedia('(orientation: portrait)');
 const chiedi = (method, value) => telaio?.contentWindow?.postMessage(value === undefined ? {method} : {method, value}, VIMEO)   /* oggetti, non testo: il player vero ignora il JSON */;
 // il player di Vimeo in modalità sfondo: muto, senza pulsanti, in loop. Resta nascosto finché il video non gira davvero.
 const parti = da => {
@@ -137,7 +144,7 @@ const parti = da => {
   telaio = document.createElement('iframe'); if (v) telaio.className = 'v';
   telaio.allow = 'autoplay; fullscreen; picture-in-picture'; telaio.title = 'UNCAGE'; telaio.tabIndex = -1;
   telaio.referrerPolicy = 'strict-origin-when-cross-origin';
-  telaio.src = VIMEO + `/video/${id}?h=${h}&background=1&autopause=0&dnt=1` + (da ? '#t=' + da + 's' : '');
+  telaio.src = VIMEO + `/video/${id}?${h ? 'h=' + h + '&' : ''}background=1&autopause=0&dnt=1` + (da ? '#t=' + da + 's' : '');
   // chiede gli aggiornamenti finché non arrivano; se Vimeo carica ma non risponde, il video si mostra comunque
   const f = telaio;
   f.onload = () => {
@@ -151,7 +158,7 @@ addEventListener('message', e => {
   if (e.origin !== VIMEO || !telaio || e.source !== telaio.contentWindow) return;
   let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   if (m.event === 'ready') { telaio.dataset.pronto = 1; chiedi('addEventListener', 'timeupdate'); if (!visibile) chiedi('pause'); }
-  if (m.event === 'timeupdate' && m.data.seconds > 0) { secondi = m.data.seconds; film.classList.add('va'); telaio.dataset.gira = 1; telaio.classList.add('su'); film.querySelectorAll('iframe').forEach(f => f !== telaio && f.remove()); if (m.data.seconds >= MENU_DOPO) scendi(); }
+  if (m.event === 'timeupdate' && m.data.seconds > 0) { secondi = m.data.seconds; film.classList.add('va'); telaio.dataset.gira = 1; telaio.classList.add('su'); film.querySelectorAll('iframe').forEach(f => f !== telaio && f.remove()); }
 });
 if (VERTICALE[0]) ritratto.addEventListener('change', () => { if (telaio) parti(Math.floor(secondi)); });   // il vecchio resta sotto finché il nuovo non gira
 const fermo = () => { film.classList.add('meta'); scendi(); };
@@ -164,7 +171,7 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) fermo();
 else if (ritorno) { film.classList.add('meta'); scendi(); parti(RITORNO); }
 else {
   parti(0);
-  setTimeout(() => { if (!film.classList.contains('va')) scendi(); }, 6000);   // Vimeo bloccato o connessione lenta: il menu arriva comunque
+  setTimeout(scendi, Math.max(0, MENU_DOPO * 1000 - performance.now()));
   addEventListener('scroll', () => scrollY > 40 && scendi(), {passive: true});
 }
 new IntersectionObserver(([e]) => {       // fuori schermo il video si ferma
