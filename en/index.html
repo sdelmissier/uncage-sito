@@ -136,7 +136,7 @@ const film = $('film'), menu = $('menu'), VIMEO = 'https://player.vimeo.com';
 const scendi = () => menu.classList.add('giu');
 let visibile = true, telaio = null, secondi = 0;
 // schermo più alto che largo (telefono, tablet in piedi): versione verticale, se c'è. Girando il dispositivo si cambia, dallo stesso punto.
-const ORIZZONTALE = ['1258784916', ''], VERTICALE = ['1258784917', ''], ritratto = matchMedia('(orientation: portrait)');
+const ORIZZONTALE = ['1258784916', 'f50c8271e1'], VERTICALE = ['1258784917', 'ee024a4d4f'], ritratto = matchMedia('(orientation: portrait)');
 const chiedi = (method, value) => telaio?.contentWindow?.postMessage(value === undefined ? {method} : {method, value}, VIMEO)   /* oggetti, non testo: il player vero ignora il JSON */;
 // il player di Vimeo in modalità sfondo: muto, senza pulsanti, in loop. Resta nascosto finché il video non gira davvero.
 const parti = da => {
