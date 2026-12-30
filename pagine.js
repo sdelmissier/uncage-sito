@@ -26,19 +26,39 @@ if (griglia) {
   medio.onchange = piccolo.onchange = disponi; disponi();
 }
 
-// Sul dominio vero il video parte dentro la pagina; nell'anteprima di Claude i player esterni sono bloccati e il link apre Vimeo.
+// Sul dominio vero il video parte da solo dentro la pagina, senza audio; nell'anteprima di Claude i player esterni sono bloccati e il link apre Vimeo.
 const anteprima = /claude/.test(location.hostname) || self !== top || location.protocol === 'file:';
-if (!anteprima) document.querySelectorAll('.schermo[data-player]').forEach(video => {
-  const metti = subito => {
-    const f = document.createElement('iframe'), box = document.createElement('div'), copertina = video.querySelector('img');
-    f.src = subito ? video.dataset.player : video.dataset.player.replace('autoplay=1', 'autoplay=0');
-    f.title = video.dataset.titolo; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    box.className = 'schermo parte'; box.style.cssText = video.style.cssText; box.append(copertina.cloneNode(), f); video.replaceWith(box);
+if (!anteprima) {
+  const video = [...document.querySelectorAll('.schermo[data-player]')], calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // modo: 'muto' = parte da solo senza audio; 'tocco' = player pronto ma fermo; 'clic' = parte con l'audio
+  const metti = (v, modo) => {
+    const f = document.createElement('iframe'), box = document.createElement('div'), yt = /youtube/.test(v.dataset.player);
+    let u = v.dataset.player + (yt ? '&enablejsapi=1' : '&autopause=' + (video.length > 1 ? 0 : 1));
+    if (modo === 'muto') u += yt ? '&mute=1' : '&muted=1'; else if (modo === 'tocco') u = u.replace('autoplay=1', 'autoplay=0');
+    f.src = u; f.title = v.dataset.titolo; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    // sottotitoli spenti all'avvio; chi li vuole li accende dal pulsante CC del player
+    const manda = m => f.contentWindow?.postMessage(m, new URL(u).origin);
+    if (yt) f.addEventListener('load', () => [600, 1500, 3000].forEach(t => setTimeout(() => manda(JSON.stringify({event: 'command', func: 'unloadModule', args: ['captions']})), t)));
+    else {
+      let fatto = 0;
+      addEventListener('message', e => {
+        if (e.source !== f.contentWindow || e.origin !== 'https://player.vimeo.com') return;
+        let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+        if (m.event === 'ready') { manda({method: 'addEventListener', value: 'play'}); manda({method: 'disableTextTrack'}); }
+        if (m.event === 'play' && !fatto++) manda({method: 'disableTextTrack'});
+      });
+    }
+    // la copertina resta visibile finché il player non è carico: niente lampo nero
+    f.style.opacity = 0; const mostra = () => f.style.opacity = 1; f.addEventListener('load', () => setTimeout(mostra, 250)); setTimeout(mostra, 4000);
+    box.className = 'schermo parte'; box.style.cssText = v.style.cssText; box.append(v.querySelector('img').cloneNode(), f); v.replaceWith(box);
   };
-  // telefoni e tablet: il player è già pronto, così il primo tocco fa partire il video con l'audio (iOS non lo permette da una copertina)
-  if (matchMedia('(hover:none) and (pointer:coarse)').matches) metti(false);
-  else video.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); metti(true); };
-});
+  // chi ha chiesto meno animazioni al suo dispositivo non vede partire niente da solo
+  video.forEach(v => {
+    if (!calmo) metti(v, 'muto');
+    else if (matchMedia('(hover:none) and (pointer:coarse)').matches) metti(v, 'tocco');
+    else v.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); metti(v, 'clic'); };
+  });
+}
 
 // riquadri colorati: nella stessa riga le frasi partono alla stessa altezza, anche se un titolo va a capo
 document.querySelectorAll('.quattro').forEach(q => {
