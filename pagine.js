@@ -36,21 +36,26 @@ if (!anteprima) {
     let u = v.dataset.player + (yt ? '&enablejsapi=1' : '&autopause=' + (video.length > 1 ? 0 : 1));
     if (modo === 'muto') u += yt ? '&mute=1' : '&muted=1'; else if (modo === 'tocco') u = u.replace('autoplay=1', 'autoplay=0');
     f.src = u; f.title = v.dataset.titolo; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    // la copertina copre l'attesa e sparisce del tutto appena il video si muove: dietro al player non resta niente
+    const copertina = v.querySelector('img').cloneNode(), scopri = () => { f.style.opacity = 1; copertina.remove(); };
+    f.style.opacity = 0; f.addEventListener('load', () => { setTimeout(() => f.style.opacity = 1, 250); setTimeout(scopri, yt ? 1200 : 5000); }); setTimeout(scopri, 9000);
     // sottotitoli spenti all'avvio; chi li vuole li accende dal pulsante CC del player
     const manda = m => f.contentWindow?.postMessage(m, new URL(u).origin);
     if (yt) f.addEventListener('load', () => [600, 1500, 3000].forEach(t => setTimeout(() => manda(JSON.stringify({event: 'command', func: 'unloadModule', args: ['captions']})), t)));
     else {
-      let fatto = 0;
+      let fatto = 0, largo = 0, alto = 0;
       addEventListener('message', e => {
         if (e.source !== f.contentWindow || e.origin !== 'https://player.vimeo.com') return;
         let m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
-        if (m.event === 'ready') { manda({method: 'addEventListener', value: 'play'}); manda({method: 'disableTextTrack'}); }
+        if (m.event === 'ready') { ['play', 'timeupdate'].forEach(value => manda({method: 'addEventListener', value})); ['disableTextTrack', 'getVideoWidth', 'getVideoHeight'].forEach(method => manda({method})); }
+        if (m.method === 'getVideoWidth') largo = m.value; if (m.method === 'getVideoHeight') alto = m.value;
+        // il riquadro prende le proporzioni esatte del video: niente strisce ai lati
+        if (largo && alto && /getVideo/.test(m.method)) { const q = largo / alto; box.style.aspectRatio = q; if (/min\(/.test(box.style.width)) box.style.width = `min(100%, calc(86vh * ${q}))`; }
+        if (m.event === 'timeupdate' && m.data?.seconds > 0) scopri();
         if (m.event === 'play' && !fatto++) manda({method: 'disableTextTrack'});
       });
     }
-    // la copertina resta visibile finché il player non è carico: niente lampo nero
-    f.style.opacity = 0; const mostra = () => f.style.opacity = 1; f.addEventListener('load', () => setTimeout(mostra, 250)); setTimeout(mostra, 4000);
-    box.className = 'schermo parte'; box.style.cssText = v.style.cssText; box.append(v.querySelector('img').cloneNode(), f); v.replaceWith(box);
+    box.className = 'schermo parte'; box.style.cssText = v.style.cssText; box.append(copertina, f); v.replaceWith(box);
   };
   // chi ha chiesto meno animazioni al suo dispositivo non vede partire niente da solo
   video.forEach(v => {
