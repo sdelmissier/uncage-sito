@@ -162,15 +162,17 @@ addEventListener('message', e => {
 });
 if (VERTICALE[0]) ritratto.addEventListener('change', () => { if (telaio) parti(Math.floor(secondi)); });   // il vecchio resta sotto finché il nuovo non gira
 const fermo = () => { film.classList.add('ferma'); scendi(); };
+// se Vimeo non parte (video tolto, privato o rete bloccata) dopo 6 secondi compare un fotogramma, mai uno schermo nero; se poi il video parte, lo copre
+const scorta = () => setTimeout(() => { if (visibile && !telaio?.dataset.pronto && !telaio?.dataset.gira) fermo(); }, 6000);
 
 // chi torna qui da un'altra pagina del sito (o arriva su una sezione) trova subito menu e montaggio
 let ritorno = location.hash.length > 1;
 try { ritorno ||= sessionStorage.getItem('uncage_dentro') === '1'; sessionStorage.removeItem('uncage_dentro'); } catch {}
 
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) fermo();
-else if (ritorno) { film.classList.add('meta'); scendi(); parti(RITORNO); }
+else if (ritorno) { film.classList.add('meta'); scendi(); parti(RITORNO); scorta(); }
 else {
-  parti(0);
+  parti(0); scorta();
   setTimeout(scendi, Math.max(0, MENU_DOPO * 1000 - performance.now()));
   addEventListener('scroll', () => scrollY > 40 && scendi(), {passive: true});
 }
