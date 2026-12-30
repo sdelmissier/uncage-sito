@@ -87,11 +87,12 @@ section,.striscia{padding-inline:5.1%}
 .quattro .ico{position:absolute;top:18px;right:20px;width:clamp(62px,6.2vw,92px);height:auto;fill:#050506}.quattro .ico~h3,.quattro h3:has(~.ico){padding-right:clamp(66px,6.6vw,98px)}
 @media(max-width:1100px){.quattro h3:has(~.ico){min-height:54px}}
 @media(max-width:680px){.quattro{grid-template-columns:minmax(0,1fr)}.quattro article{padding:24px 24px 26px}.quattro .ico{top:14px;right:16px}}
-/* Come lavoriamo: fondo scuro e un raggio granuloso per riquadro, coi colori del raggio grande */
+/* Come lavoriamo: gradiente granuloso pieno, coi colori del raggio grande */
 .raggi{color:#EEEAE4}.raggi article{padding:32px;background:var(--r) 100% 0/cover #0D0D0F}.raggi h3{font-size:clamp(28px,2.7vw,40px)}.raggi p{margin-top:16px;max-width:27em}
-.raggi .r1{--r:url(img/r1.webp?v=25315765)}.raggi .r2{--r:url(img/r2.webp?v=7d221493)}.raggi .r3{--r:url(img/r3.webp?v=d5a00c99)}.raggi .r4{--r:url(img/r4.webp?v=53ab0b37)}
+.raggi .r1{--r:url(img/r1.webp?v=5dec9238)}.raggi .r2{--r:url(img/r2.webp?v=c8294800)}.raggi .r3{--r:url(img/r3.webp?v=681f86a1)}.raggi .r4{--r:url(img/r4.webp?v=4cc12323)}
+@media(max-width:680px),(min-width:1001px) and (max-width:1380px){.raggi .r1{--r:url(img/r1m.webp?v=8f19bf99)}.raggi .r2{--r:url(img/r2m.webp?v=514959d7)}.raggi .r3{--r:url(img/r3m.webp?v=061cb75c)}.raggi .r4{--r:url(img/r4m.webp?v=d0104c6e)}}
 @media(max-width:1000px){.raggi{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:680px){.raggi{grid-auto-rows:auto}.raggi article{padding:24px;background:radial-gradient(circle at 100% 0,rgba(13,13,15,0) 30px,rgba(13,13,15,.72) 160px),var(--r) 100% 0/auto 125% #0D0D0F}}
+@media(max-width:680px){.raggi{grid-auto-rows:auto}.raggi article{padding:24px}}
 /* contatti */
 .parla{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:56px 80px;min-height:min(820px,calc(100vh - 150px));padding-block:clamp(56px,7vw,110px);background:linear-gradient(90deg,rgba(5,5,6,.34),rgba(5,5,6,0) 60%),url(img/beam.webp?v=4d4d46fc) 100% 0/cover}
 .parla .tit{flex:1.2 1 420px;min-width:0;align-self:flex-start}.parla h1{font-size:clamp(48px,7.6vw,118px);line-height:.94;letter-spacing:-.055em}
