@@ -65,7 +65,7 @@ html{background:#050506;scroll-behavior:smooth}
 #tutti{display:flex;align-items:center;width:auto;min-height:76px;margin:56px 5.1% 0;padding:0;background:none;border:0;border-top:1px solid #34393C;border-bottom:1px solid #34393C;color:#EEEAE4;font:500 16px 'DM Sans',Arial,sans-serif;cursor:pointer}#tutti:hover{color:#F87713}
 @media(max-width:560px){#menu nav{gap:22px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu::before,#menu>*{transition:none}}
-#film{position:absolute;inset:0;container-type:size;background:#000 url(media/poster.jpg) center/cover}#film.meta{background-image:url(media/poster-loop.jpg)}#film iframe{position:absolute;top:50%;left:50%;width:max(100% + 4px,177.78svh + 4px,747px);width:max(100cqw + 4px,177.78cqh + 4px);aspect-ratio:16/9;transform:translate(-50%,-50%);border:0;opacity:0;pointer-events:none}#film iframe.su{opacity:1}#film iframe.v{width:max(100% + 4px,56.25svh + 4px);width:max(100cqw + 4px,56.25cqh + 4px);aspect-ratio:9/16}
+#film{position:absolute;inset:0;container-type:size;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080'%3E%3Ccircle cx='960' cy='540' r='51.5' fill='%23F87713'/%3E%3C/svg%3E") center/cover}@media(orientation:portrait){#film{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1920' viewBox='0 0 1080 1920'%3E%3Ccircle cx='540' cy='960' r='93' fill='%23F87713'/%3E%3C/svg%3E")}}#film.meta{background-image:none}#film.ferma{background-image:url(media/ferma.webp)}@media(orientation:portrait){#film.ferma{background-image:url(media/ferma-v.webp)}}#film iframe{position:absolute;top:50%;left:50%;width:max(100% + 4px,177.78svh + 4px,747px);width:max(100cqw + 4px,177.78cqh + 4px);aspect-ratio:16/9;transform:translate(-50%,-50%);border:0;opacity:0;pointer-events:none}#film iframe.su{opacity:1}#film iframe.v{width:max(100% + 4px,56.25svh + 4px);width:max(100cqw + 4px,56.25cqh + 4px);aspect-ratio:9/16}
 </style>
 <noscript><style>#menu::before,#menu>*{opacity:1;transform:none}</style></noscript>
 <link rel="preconnect" href="https://player.vimeo.com">
@@ -161,7 +161,7 @@ addEventListener('message', e => {
   if (m.event === 'timeupdate' && m.data.seconds > 0) { secondi = m.data.seconds; film.classList.add('va'); telaio.dataset.gira = 1; telaio.classList.add('su'); film.querySelectorAll('iframe').forEach(f => f !== telaio && f.remove()); }
 });
 if (VERTICALE[0]) ritratto.addEventListener('change', () => { if (telaio) parti(Math.floor(secondi)); });   // il vecchio resta sotto finché il nuovo non gira
-const fermo = () => { film.classList.add('meta'); scendi(); };
+const fermo = () => { film.classList.add('ferma'); scendi(); };
 
 // chi torna qui da un'altra pagina del sito (o arriva su una sezione) trova subito menu e montaggio
 let ritorno = location.hash.length > 1;
